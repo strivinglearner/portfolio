@@ -20,15 +20,17 @@ No client names, no testimonials, no numbers that cannot be pointed at, no logos
 
 **Catches:** a page he cannot send to a client without editing it first, and claims that invite a question he cannot answer.
 
-## 4. Decide the design in one pass, in code, with no Figma file
+## 4. Start from a Figma AI draft, and do not write code before there is a design he can look at
 
-There was no Figma pass on this build. The design was fixed before the markup: one type scale, one accent colour, one spacing rhythm, one rule for section heads, and the same structure mirrored in both languages.
+Write the brief as a prompt in Figma Make and let it produce the first screen, then critique that draft and fix it in Figma Design until the page is something he can open and react to.
 
-**Catches:** design by accumulation, where each section invents its own spacing and weight and the page reads as stitched together. It also keeps the work inside a day rather than a week.
+Figma AI is on his Edu plan. Make is the prompt-to-draft feature on this account, where there are already Make files, and Prompt to Edit makes changes inside a design file. First draft does not appear as a named action in this account's Actions menu, so do not go looking for it.
 
-## 5. Critique the plan yourself before building it
+**Catches:** coding first and calling the result the design, a layout nobody agreed to, and the rework that follows when the page he finally sees is not the page he asked for.
 
-Read the intended page back as a stranger. What does the first screen promise, what is the second screen for, which section could be deleted without loss. Write the faults down, then fix the plan.
+## 5. Critique the design yourself before building it
+
+Read the Figma draft back as a stranger. What does the first screen promise, what is the second screen for, which section could be deleted without loss. Write the faults down and fix them in the file before any code exists.
 
 **Catches:** shipping the first idea, which is usually a hero, three cards and a contact block with nothing that tells one developer from another.
 
@@ -75,3 +77,5 @@ Source in a GitHub repo under his account, the host connected to that repo, and 
 Screenshot the live page in both languages at both widths and read the images: headings, cards, numerals, footer.
 
 **Catches:** everything the code says is correct and the screen says is not. On this build this step is what caught the Arabic section numbers rendering as ".01", and the same look catches overlap, truncation and a heading that wraps into nonsense.
+
+Written from the build of me.strivinglearner.systems, 9 Dec 2026. That build skipped the Figma pass in step 4; every other step here was run on it.
