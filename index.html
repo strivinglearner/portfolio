@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>strivinglearner — Rails &amp; React developer</title>
+<meta name="description" content="Small, fixed-scope web work: React UI bugs, responsive layouts, forms and accessibility, slow Rails pages and N+1 queries.">
+<meta name="theme-color" content="#F7F5EF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231E4D3B'/%3E%3Cpath d='M9 17.5l4.2 4.2L23 11' fill='none' stroke='%23F7F5EF' stroke-width='2.6' stroke-linecap='square'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){
+  var KEY='sl-lang';
+  var stored=null;
+  try{stored=localStorage.getItem(KEY);}catch(e){}
+  var lang=stored;
+  var q=null;
+  try{q=(location.search.match(/[?&]lang=(ar|en)\b/)||[])[1]||null;}catch(e){}
+  if(q){lang=q;}
+  if(lang!=='en'&&lang!=='ar'){
+    var list=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||'en'];
+    lang='en';
+    for(var i=0;i<list.length;i++){ if(/^ar(\b|-)/i.test(list[i])){ lang='ar'; break; } }
+  }
+  var h=document.documentElement;
+  h.lang=lang; h.dir=(lang==='ar')?'rtl':'ltr'; h.setAttribute('data-lang',lang);
+})();
+</script>
+<style>
+:root{
+  --paper:#F7F5EF; --paper-2:#FFFFFF; --ink:#14150F; --muted:#6A6E64; --line:#DCD7C9;
+  --accent:#1E4D3B; --accent-soft:#E8EDE3;
+  --sans:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --arabic:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --pad:clamp(20px,4vw,40px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--sans); font-size:clamp(15px,1.05vw,16.5px); line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+html[lang="ar"] body{font-family:var(--arabic); line-height:1.85}
+img{max-width:100%}
+a{color:inherit}
+::selection{background:var(--accent);color:var(--paper)}
+
+html[lang="en"] [data-lang="ar"], html[lang="ar"] [data-lang="en"]{display:none !important}
+
+.wrap{width:min(1080px,100% - (var(--pad)*2)); margin-inline:auto}
+.mono{font-family:var(--mono); font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+html[lang="ar"] .mono{letter-spacing:.06em; text-transform:none}
+.ltr{direction:ltr; unicode-bidi:isolate}
+
+/* header */
+.site-head{position:sticky; top:0; z-index:20; background:rgba(247,245,239,.9); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+.site-head .inner{display:flex; align-items:center; gap:24px; height:62px}
+.brand{display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:600; letter-spacing:-.01em}
+.brand .mark{width:22px;height:22px;background:var(--accent);display:grid;place-items:center;flex:0 0 auto}
+.brand .mark svg{width:13px;height:13px}
+.brand span.name{font-family:var(--mono); font-size:12.5px; letter-spacing:.06em; text-transform:lowercase}
+.nav{display:flex; gap:22px; margin-inline-start:auto}
+.nav a{text-decoration:none; font-size:14px; color:var(--muted); padding-block:4px; border-bottom:1px solid transparent}
+.nav a:hover{color:var(--ink); border-bottom-color:var(--ink)}
+.lang{display:flex; align-items:center; border:1px solid var(--line); background:var(--paper-2)}
+.lang button{appearance:none; border:0; background:transparent; font:inherit; font-size:12.5px; padding:5px 10px; cursor:pointer; color:var(--muted); font-family:var(--mono); letter-spacing:.06em}
+.lang button[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+.lang button:focus-visible, a:focus-visible, .btn:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+@media (max-width:720px){ .nav{display:none} .site-head .inner{height:58px; gap:12px} }
+
+/* hero */
+.hero{padding-block:clamp(48px,7vw,88px) clamp(40px,6vw,72px); border-bottom:1px solid var(--line)}
+.hero .grid{display:grid; grid-template-columns:1.35fr .95fr; gap:clamp(28px,5vw,64px); align-items:start}
+.hero h1{font-size:clamp(2.05rem,4.6vw,3.4rem); line-height:1.04; letter-spacing:-.025em; margin:14px 0 0; font-weight:600; text-wrap:balance}
+html[lang="ar"] .hero h1{line-height:1.25; letter-spacing:0; font-size:clamp(1.75rem,4vw,2.85rem)}
+.hero h1 mark{background:none; color:var(--accent); box-shadow:inset 0 -.34em 0 var(--accent-soft)}
+.hero p.lede{margin:22px 0 0; font-size:clamp(15.5px,1.4vw,18px); color:#3A3E36; max-width:36ch}
+.hero .actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
+.btn{display:inline-flex; align-items:center; gap:8px; text-decoration:none; padding:11px 18px; font-size:14.5px; font-weight:500; border:1px solid var(--ink); background:var(--ink); color:var(--paper); transition:background .15s,color .15s}
+.btn:hover{background:var(--accent); border-color:var(--accent)}
+.btn.ghost{background:transparent; color:var(--ink); border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink); background:transparent; color:var(--ink)}
+.btn .arw{font-family:var(--mono); font-size:13px}
+
+/* ticket card */
+.ticket{background:var(--paper-2); border:1px solid var(--line); border-top:3px solid var(--accent); padding:22px 22px 18px}
+.ticket .label{display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding-bottom:12px; border-bottom:1px solid var(--line)}
+.ticket ul{list-style:none; margin:0; padding:0}
+.ticket li{display:flex; gap:10px; padding:11px 0; border-bottom:1px solid #EDEAE0; font-size:14.6px; align-items:flex-start}
+.ticket li:last-child{border-bottom:0}
+.ticket li svg{flex:0 0 auto; margin-top:5px}
+.ticket .foot{margin-top:6px; padding-top:12px; border-top:1px solid var(--line); font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:var(--muted); line-height:1.7}
+@media (max-width:860px){ .hero .grid{grid-template-columns:1fr} .hero p.lede{max-width:none} }
+
+/* stack strip */
+.stack{border-bottom:1px solid var(--line); background:#F2EFE6}
+.stack .inner{display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 22px; padding-block:15px}
+.stack .mono{margin-inline-end:10px; color:#7A7E72}
+.stack .tech{font-family:var(--mono); font-size:11.5px; letter-spacing:.06em; color:#4A4F45}
+.stack .tech{font-family:var(--mono); font-size:11.5px; letter-spacing:.08em; color:#4A4F45; text-transform:none}
+.stack .sep{width:3px;height:3px;background:#B9B5A6;border-radius:50%}
+
+/* sections */
+section.band{padding-block:clamp(44px,6vw,78px); border-bottom:1px solid var(--line)}
+.sec-head{display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:baseline; margin-bottom:clamp(26px,4vw,44px)}
+.sec-head .num{font-family:var(--mono); font-size:12px; color:var(--accent); letter-spacing:.1em; padding-top:6px; direction:ltr; unicode-bidi:isolate}
+.sec-head h2{font-size:clamp(1.45rem,2.9vw,2.15rem); line-height:1.15; letter-spacing:-.02em; margin:0; font-weight:600; text-wrap:balance}
+html[lang="ar"] .sec-head h2{line-height:1.4; letter-spacing:0}
+.sec-head .sub{margin:10px 0 0; color:var(--muted); max-width:62ch; font-size:15px}
+
+/* fix cards */
+.fixes{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line)}
+.fix{background:var(--paper-2); padding:clamp(20px,2.6vw,28px); display:flex; flex-direction:column; gap:12px}
+.fix .kicker{font-family:var(--mono); font-size:11px; letter-spacing:.12em; color:var(--accent)}
+.fix h3{margin:0; font-size:clamp(1.05rem,1.6vw,1.22rem); font-weight:600; letter-spacing:-.01em; line-height:1.3}
+html[lang="ar"] .fix h3{letter-spacing:0}
+.fix p{margin:0; color:#454941; font-size:14.8px}
+.fix ul{margin:auto 0 0; padding:14px 0 0; list-style:none; border-top:1px solid #EDEAE0; display:grid; gap:7px}
+.fix li{font-size:13.6px; color:var(--muted); display:flex; gap:8px}
+.fix li::before{content:"—"; color:#B7B3A4; flex:0 0 auto}
+@media (max-width:860px){ .fixes{grid-template-columns:1fr} }
+
+/* work */
+.work{display:grid; gap:0; border-top:1px solid var(--line)}
+.item{display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1.25fr) auto; gap:clamp(14px,3vw,40px); padding-block:clamp(20px,3vw,28px); border-bottom:1px solid var(--line); align-items:start}
+.item:last-child{border-bottom:0}
+.item h3{margin:0; font-size:1.06rem; font-weight:600; letter-spacing:-.01em}
+html[lang="ar"] .item h3{letter-spacing:0}
+.item .kind{font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; color:var(--muted); margin-top:6px; text-transform:uppercase}
+.item p{margin:0; color:#454941; font-size:14.8px}
+.item .links{display:flex; flex-direction:column; gap:6px; align-items:flex-start; white-space:nowrap}
+.item .links a{font-family:var(--mono); font-size:11.5px; letter-spacing:.06em; text-decoration:none; border-bottom:1px solid var(--line); padding-bottom:2px; color:var(--ink)}
+.item .links a:hover{border-bottom-color:var(--accent); color:var(--accent)}
+.item .links .pending{font-family:var(--mono); font-size:11.5px; color:#9A9686}
+@media (max-width:860px){ .item{grid-template-columns:1fr; gap:10px} .item .links{flex-direction:row; gap:16px; padding-top:4px} }
+
+/* how i work */
+.steps{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border:1px solid var(--line)}
+.step{background:var(--paper-2); padding:clamp(20px,2.6vw,26px); display:grid; grid-template-columns:auto 1fr; gap:14px}
+.step .n{font-family:var(--mono); font-size:11.5px; color:var(--accent); padding-top:3px; direction:ltr; unicode-bidi:isolate}
+.step h3{margin:0 0 6px; font-size:1rem; font-weight:600}
+.step p{margin:0; font-size:14.6px; color:#454941}
+@media (max-width:860px){ .steps{grid-template-columns:1fr} }
+
+/* contact */
+.contact{background:var(--ink); color:#F1EFE7; border-bottom:1px solid var(--ink)}
+.contact .inner{padding-block:clamp(44px,6vw,76px); display:grid; grid-template-columns:1.1fr .9fr; gap:clamp(24px,4vw,56px); align-items:end}
+.contact h2{margin:0; font-size:clamp(1.5rem,3.1vw,2.3rem); line-height:1.15; letter-spacing:-.02em; font-weight:600; text-wrap:balance}
+html[lang="ar"] .contact h2{line-height:1.4; letter-spacing:0}
+.contact p{margin:16px 0 0; color:#C9C7BC; max-width:44ch; font-size:15px}
+.contact .mail{display:inline-block; margin-top:26px; font-family:var(--mono); font-size:clamp(13px,1.6vw,16px); letter-spacing:.02em; color:#F1EFE7; text-decoration:none; border-bottom:1px solid #4A4C42; padding-bottom:6px; direction:ltr; unicode-bidi:isolate}
+.contact .mail:hover{border-bottom-color:#F1EFE7}
+.contact .aside{font-size:14px; color:#B7B5AA; display:grid; gap:10px}
+.contact .aside a{color:#E7E5DA; text-decoration:none; border-bottom:1px solid #3E4038; padding-bottom:2px}
+.contact .aside a:hover{border-bottom-color:#E7E5DA}
+.contact .mono{color:#8F8D82}
+@media (max-width:860px){ .contact .inner{grid-template-columns:1fr; align-items:start} }
+
+/* footer */
+footer{padding-block:26px}
+footer .inner{display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; justify-content:space-between; color:var(--muted); font-size:13px}
+footer .rights{font-family:var(--mono); font-size:11.5px; letter-spacing:.04em}
+footer .ar-line{font-family:var(--arabic); direction:rtl; font-size:13.5px}
+.skip{position:absolute; inset-inline-start:-9999px; top:0; background:var(--ink); color:var(--paper); padding:10px 16px; z-index:50}
+.skip:focus{inset-inline-start:12px; top:12px}
+@media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+</style>
+</head>
+<body>
+<a class="skip" href="#main-en">Skip to content</a>
+
+<!-- ============ ENGLISH ============ -->
+<div data-lang="en">
+<header class="site-head">
+  <div class="wrap inner">
+    <a class="brand" href="#top-en" aria-label="strivinglearner, home">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 17.5l5 5L25 9.5" fill="none" stroke="#F7F5EF" stroke-width="3.4" stroke-linecap="square"/></svg></span>
+      <span class="name">strivinglearner</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#work-en">Work</a>
+      <a href="#fix-en">What I fix</a>
+      <a href="#how-en">How I work</a>
+      <a href="#contact-en">Contact</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" class="lang-btn" data-set="en" aria-pressed="true">EN</button>
+      <button type="button" class="lang-btn" data-set="ar" aria-pressed="false" lang="ar">ع</button>
+    </div>
+  </div>
+</header>
+
+<main id="main-en">
+  <a id="top-en"></a>
+  <section class="hero">
+    <div class="wrap grid">
+      <div>
+        <p class="mono" style="margin:0">Rails &amp; React developer</p>
+        <h1>I fix the small things that make a <mark>working app</mark> feel broken.</h1>
+        <p class="lede">A layout that collapses on a phone. A form that quietly drops what someone typed. A page that takes three seconds to open. Small jobs, clearly scoped, fixed at the cause.</p>
+        <div class="actions">
+          <a class="btn" href="#contact-en">Email me <span class="arw" aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="#work-en">See the work</a>
+        </div>
+      </div>
+      <aside class="ticket" aria-label="What I take on">
+        <div class="label">
+          <span class="mono">What I take on</span>
+          <span class="mono" style="color:var(--accent)">01</span>
+        </div>
+        <ul>
+          <li><svg width="14" height="14" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 17.5l5 5L25 9.5" fill="none" stroke="#1E4D3B" stroke-width="3.6" stroke-linecap="square"/></svg><span>UI bugs in React: state, effects, clicks that do nothing</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 17.5l5 5L25 9.5" fill="none" stroke="#1E4D3B" stroke-width="3.6" stroke-linecap="square"/></svg><span>Layouts that break below 400px</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 17.5l5 5L25 9.5" fill="none" stroke="#1E4D3B" stroke-width="3.6" stroke-linecap="square"/></svg><span>Forms, validation and keyboard access</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 17.5l5 5L25 9.5" fill="none" stroke="#1E4D3B" stroke-width="3.6" stroke-linecap="square"/></svg><span>Slow Rails pages, N+1 queries, missing indexes</span></li>
+        </ul>
+        <div class="foot">Fixed scope · fixed price · agreed before I start</div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="stack">
+    <div class="wrap inner">
+      <span class="mono">Works with</span>
+      <span class="tech">Ruby on Rails</span><span class="tech">React</span><span class="tech">JavaScript</span><span class="tech">PostgreSQL</span><span class="tech">Tailwind</span><span class="tech">Docker</span><span class="tech">Git</span>
+    </div>
+  </div>
+
+  <section class="band" id="fix-en">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="num">02</span>
+        <div>
+          <h2>Three kinds of job I take on.</h2>
+          <p class="sub">Each one starts with a symptom you can describe in a sentence and ends with a change you can see.</p>
+        </div>
+      </div>
+      <div class="fixes">
+        <article class="fix">
+          <span class="kicker">React</span>
+          <h3>A component does the wrong thing</h3>
+          <p>State that arrives after the render, an effect that fires twice, a button that looks alive and does nothing. I trace it to the source and fix the cause instead of patching around it.</p>
+          <ul>
+            <li>Stale state and broken effects</li>
+            <li>Lists that misbehave when data is late</li>
+            <li>Click handlers that never fire</li>
+          </ul>
+        </article>
+        <article class="fix">
+          <span class="kicker">Layout &amp; forms</span>
+          <h3>It looks wrong on a phone</h3>
+          <p>Columns that overlap, text that runs off the edge, buttons too small to hit, a form with no labels and no error messages. I rebuild it at the breakpoints that actually break, and check it on a real screen.</p>
+          <ul>
+            <li>Responsive layout below 400px</li>
+            <li>Form labels, errors and keeping typed input</li>
+            <li>Keyboard focus and tap targets</li>
+          </ul>
+        </article>
+        <article class="fix">
+          <span class="kicker">Rails</span>
+          <h3>The page is slow</h3>
+          <p>Usually a query run inside a loop, or a list loading a table it never shows. I measure first, then change the query or add the index, not the code wrapped around it.</p>
+          <ul>
+            <li>N+1 queries and eager loading</li>
+            <li>Indexes for the filters you actually use</li>
+            <li>Views that render less</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="work-en">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="num">03</span>
+        <div>
+          <h2>Live work, running right now.</h2>
+          <p class="sub">Every link opens the real site. Five are Arabic-first storefronts and service pages; the last is the Rails API and admin dashboard behind one of them.</p>
+        </div>
+      </div>
+      <div class="work">
+        <article class="item">
+          <div>
+            <h3>Beit El-Ful</h3>
+            <p class="kind">Restaurant menu · Arabic RTL</p>
+          </div>
+          <p>A fuul and ta'meya menu where every dish has a quantity stepper and the whole order leaves as one prepared WhatsApp message. No cart backend, no login.</p>
+          <div class="links">
+            <a href="https://beit-elful-site.pages.dev/" target="_blank" rel="noopener">Live site ↗</a>
+            <a href="https://github.com/strivinglearner/beit-elful-demo" target="_blank" rel="noopener">Code ↗</a>
+          </div>
+        </article>
+        <article class="item">
+          <div>
+            <h3>Abeer Al-Molouk</h3>
+            <p class="kind">Perfume brand page · Arabic RTL</p>
+          </div>
+          <p>Product cards, offer blocks and an order button on every bottle that opens WhatsApp already naming the scent. Built to sell from one screen.</p>
+          <div class="links">
+            <a href="https://abeer-perfume-demo.pages.dev/" target="_blank" rel="noopener">Live site ↗</a>
+            <a href="https://github.com/strivinglearner/abeer-perfume-demo" target="_blank" rel="noopener">Code ↗</a>
+          </div>
+        </article>
+        <article class="item">
+          <div>
+            <h3>Supermarket Al-Amal</h3>
+            <p class="kind">Price lookup and barcode scanning · Arabic RTL</p>
+          </div>
+          <p>Search a price list by name, or point the camera at a barcode and get the product, price and stock back. Scanning runs in the browser, no app install.</p>
+          <div class="links">
+            <a href="https://shop-scanner-app.pages.dev/" target="_blank" rel="noopener">Live site ↗</a>
+            <a href="https://github.com/strivinglearner/shop-scanner-app" target="_blank" rel="noopener">Code ↗</a>
+          </div>
+        </article>
+        <article class="item">
+          <div>
+            <h3>Elite Dental Clinic</h3>
+            <p class="kind">Booking flow · Arabic RTL</p>
+          </div>
+          <p>A clinic site with a three-step booking flow: pick the service, pick the day and time, then leave details. Each step checks its own input before the next opens.</p>
+          <div class="links">
+            <a href="https://clinic-booking-site.pages.dev/" target="_blank" rel="noopener">Live site ↗</a>
+            <a href="https://github.com/strivinglearner/clinic-booking-site" target="_blank" rel="noopener">Code ↗</a>
+          </div>
+        </article>
+        <article class="item">
+          <div>
+            <h3>Daftari</h3>
+            <p class="kind">Product landing page · Arabic RTL</p>
+          </div>
+          <p>A landing page for small-shop accounting software: what it does, the three steps to start, who it fits. Written and laid out for a phone screen first.</p>
+          <div class="links">
+            <a href="https://daftari-landing.pages.dev/" target="_blank" rel="noopener">Live site ↗</a>
+            <a href="https://github.com/strivinglearner/daftari-landing" target="_blank" rel="noopener">Code ↗</a>
+          </div>
+        </article>
+        <article class="item">
+          <div>
+            <h3>Shop Scanner API</h3>
+            <p class="kind">Ruby on Rails · PostgreSQL</p>
+          </div>
+          <p>The API behind the supermarket app: a read-only JSON API for products and barcodes, plus a password-protected admin dashboard for adding and editing stock. Postgres in production. Free hosting tier, so the first request can take a few seconds.</p>
+          <div class="links">
+            <a href="https://shop-scanner-api.onrender.com/api/products?q=" target="_blank" rel="noopener">JSON endpoint ↗</a>
+            <a href="https://github.com/strivinglearner/shop-scanner-api" target="_blank" rel="noopener">Code ↗</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="how-en">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="num">04</span>
+        <div>
+          <h2>How a job runs.</h2>
+          <p class="sub">The same four steps every time, whether the fix takes an hour or a week.</p>
+        </div>
+      </div>
+      <div class="steps">
+        <article class="step"><span class="n">01</span><div><h3>Scope first</h3><p>We agree on what is broken, what fixed looks like, and the price, before I start. If the job turns out bigger than that, you hear it before I keep going.</p></div></article>
+        <article class="step"><span class="n">02</span><div><h3>Commits from the first change</h3><p>Work happens on a branch in your repository, in small commits, so you can read exactly what changed and when.</p></div></article>
+        <article class="step"><span class="n">03</span><div><h3>A test for the fix</h3><p>Where the project has tests, the fix comes with one that fails before the change and passes after it.</p></div></article>
+        <article class="step"><span class="n">04</span><div><h3>A note on the cause</h3><p>You get the change plus a short explanation of what was actually wrong, so it does not come back next month.</p></div></article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="contact" id="contact-en">
+  <div class="wrap inner">
+    <div>
+      <h2>Send me the page and what is wrong with it.</h2>
+      <p>Tell me the URL, what you expected, and what happens instead. I reply with a price and a date.</p>
+      <a class="mail" href="mailto:contact@strivinglearner.systems?subject=Small%20fix%20on%20my%20site">contact@strivinglearner.systems</a>
+    </div>
+    <div class="aside">
+      <span class="mono" style="color:#8F8D82">Elsewhere</span>
+      <a href="https://github.com/strivinglearner" target="_blank" rel="noopener">github.com/strivinglearner ↗</a>
+      <span>Rails, React and the fixes in between. Available for small, clearly scoped jobs.</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap inner">
+    <span>© 2026 · <span class="ar-line">جميع الحقوق محفوظة</span></span>
+    <span class="rights">strivinglearner</span>
+  </div>
+</footer>
+</div>
+
+<!-- ============ ARABIC ============ -->
+<div data-lang="ar" dir="rtl" lang="ar">
+<header class="site-head">
+  <div class="wrap inner">
+    <a class="brand" href="#top-ar" aria-label="strivinglearner، الصفحة الرئيسية">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 17.5l5 5L25 9.5" fill="none" stroke="#F7F5EF" stroke-width="3.4" stroke-linecap="square"/></svg></span>
+      <span class="name" dir="ltr">strivinglearner</span>
+    </a>
+    <nav class="nav" aria-label="أقسام الصفحة">
+      <a href="#work-ar">الأعمال</a>
+      <a href="#fix-ar">ما أصلحه</a>
+      <a href="#how-ar">طريقة العمل</a>
+      <a href="#contact-ar">تواصل</a>
+    </nav>
+    <div class="lang" role="group" aria-label="اللغة">
+      <button type="button" class="lang-btn" data-set="en" aria-pressed="false" lang="en">EN</button>
+      <button type="button" class="lang-btn" data-set="ar" aria-pressed="true">ع</button>
+    </div>
+  </div>
+</header>
+
+<main id="main-ar">
+  <a id="top-ar"></a>
+  <section class="hero">
+    <div class="wrap grid">
+      <div>
+        <p class="mono" style="margin:0">مطوّر Ruby on Rails وReact</p>
+        <h1>أُصلح الأشياء الصغيرة التي تجعل تطبيقًا يعمل <mark>يبدو معطوبًا</mark>.</h1>
+        <p class="lede">تصميم يتكسّر على الموبايل، نموذج يفقد ما كتبه الزائر، صفحة تستغرق ثلاث ثوانٍ لتفتح. أعمال صغيرة، محدّدة بوضوح، وأُصلح السبب لا العَرَض.</p>
+        <div class="actions">
+          <a class="btn" href="#contact-ar">راسلني</a>
+          <a class="btn ghost" href="#work-ar">شاهد الأعمال</a>
+        </div>
+      </div>
+      <aside class="ticket" aria-label="ما أستلمه">
+        <div class="label">
+          <span class="mono">ما أستلمه</span>
+          <span class="mono" dir="ltr" style="color:var(--accent)">01</span>
+        </div>
+        <ul>
+          <li><svg width="14" height="14" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 17.5l5 5L25 9.5" fill="none" stroke="#1E4D3B" stroke-width="3.6" stroke-linecap="square"/></svg><span>أخطاء الواجهة في React: الحالة، والتأثيرات، وأزرار لا تفعل شيئًا</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 17.5l5 5L25 9.5" fill="none" stroke="#1E4D3B" stroke-width="3.6" stroke-linecap="square"/></svg><span>تصاميم تتكسّر تحت 400 بكسل</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 17.5l5 5L25 9.5" fill="none" stroke="#1E4D3B" stroke-width="3.6" stroke-linecap="square"/></svg><span>النماذج والتحقق والوصول من لوحة المفاتيح</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 17.5l5 5L25 9.5" fill="none" stroke="#1E4D3B" stroke-width="3.6" stroke-linecap="square"/></svg><span>صفحات Rails البطيئة واستعلامات N+1 والفهارس الناقصة</span></li>
+        </ul>
+        <div class="foot">نطاق محدّد · سعر محدّد · نتفق عليه قبل البدء</div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="stack">
+    <div class="wrap inner">
+      <span class="mono">أعمل بـ</span>
+      <span class="tech">Ruby on Rails</span><span class="tech">React</span><span class="tech">JavaScript</span><span class="tech">PostgreSQL</span><span class="tech">Tailwind</span><span class="tech">Docker</span><span class="tech">Git</span>
+    </div>
+  </div>
+
+  <section class="band" id="fix-ar">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="num" dir="ltr">02</span>
+        <div>
+          <h2>ثلاثة أنواع من العمل أتولّاها.</h2>
+          <p class="sub">كل واحد يبدأ بعَرَض تصفه في سطر، وينتهي بتغيير تراه.</p>
+        </div>
+      </div>
+      <div class="fixes">
+        <article class="fix">
+          <span class="kicker">React</span>
+          <h3>مكوّن يفعل الشيء الخطأ</h3>
+          <p>حالة تصل بعد الرسم، تأثير يعمل مرتين، زر يبدو حيًّا ولا يفعل شيئًا. أتتبّع المشكلة إلى مصدرها وأُصلح السبب بدل أن أرقّع حوله.</p>
+          <ul>
+            <li>حالة قديمة وتأثيرات معطوبة</li>
+            <li>قوائم تختلّ حين تتأخر البيانات</li>
+            <li>معالجات نقر لا تعمل</li>
+          </ul>
+        </article>
+        <article class="fix">
+          <span class="kicker">التصميم والنماذج</span>
+          <h3>يظهر خطأ على الموبايل</h3>
+          <p>أعمدة تتراكب، نص يخرج عن الحافة، أزرار أصغر من أن تُلمس، ونموذج بلا عناوين ولا رسائل خطأ. أعيد بناء التصميم عند نقاط الانكسار الحقيقية وأجرّبه على شاشة حقيقية.</p>
+          <ul>
+            <li>تجاوب تحت 400 بكسل</li>
+            <li>عناوين الحقول ورسائل الخطأ وحفظ ما كُتب</li>
+            <li>الوصول من لوحة المفاتيح وحجم أهداف اللمس</li>
+          </ul>
+        </article>
+        <article class="fix">
+          <span class="kicker">Rails</span>
+          <h3>الصفحة بطيئة</h3>
+          <p>غالبًا استعلام داخل حلقة، أو قائمة تحمّل جدولًا لا تعرضه. أقيس أولًا، ثم أغيّر الاستعلام أو أضيف الفهرس، لا الكود المحيط به.</p>
+          <ul>
+            <li>استعلامات N+1 والتحميل المسبق</li>
+            <li>فهارس للتصفية التي تستخدمها فعلًا</li>
+            <li>عروض تعرض أقل</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="work-ar">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="num" dir="ltr">03</span>
+        <div>
+          <h2>أعمال تعمل الآن.</h2>
+          <p class="sub">كل رابط يفتح الموقع نفسه. خمسة منها واجهات عربية أولًا لمتاجر وخدمات، والأخير هو الـAPI ولوحة الإدارة خلف أحدها.</p>
+        </div>
+      </div>
+      <div class="work">
+        <article class="item">
+          <div>
+            <h3>بيت الفول</h3>
+            <p class="kind">منيو مطعم · عربي RTL</p>
+          </div>
+          <p>منيو فول وطعمية: كل صنف له عدّاد كمية، والطلب كله يخرج رسالة واتساب واحدة جاهزة. بلا سلة على السيرفر وبلا تسجيل.</p>
+          <div class="links">
+            <a href="https://beit-elful-site.pages.dev/" target="_blank" rel="noopener">الموقع ↗</a>
+            <a href="https://github.com/strivinglearner/beit-elful-demo" target="_blank" rel="noopener">الكود ↗</a>
+          </div>
+        </article>
+        <article class="item">
+          <div>
+            <h3>عبير الملوك</h3>
+            <p class="kind">صفحة علامة عطور · عربي RTL</p>
+          </div>
+          <p>بطاقات عطور وعروض وزر طلب على كل عبوة يفتح واتساب باسم العطر. صفحة واحدة تبيع.</p>
+          <div class="links">
+            <a href="https://abeer-perfume-demo.pages.dev/" target="_blank" rel="noopener">الموقع ↗</a>
+            <a href="https://github.com/strivinglearner/abeer-perfume-demo" target="_blank" rel="noopener">الكود ↗</a>
+          </div>
+        </article>
+        <article class="item">
+          <div>
+            <h3>سوبرماركت الأمل</h3>
+            <p class="kind">بحث أسعار ومسح باركود · عربي RTL</p>
+          </div>
+          <p>ابحث في قائمة الأسعار بالاسم، أو وجّه الكاميرا إلى الباركود فيرجع المنتج والسعر والمخزون. المسح يعمل داخل المتصفح بلا تطبيق.</p>
+          <div class="links">
+            <a href="https://shop-scanner-app.pages.dev/" target="_blank" rel="noopener">الموقع ↗</a>
+            <a href="https://github.com/strivinglearner/shop-scanner-app" target="_blank" rel="noopener">الكود ↗</a>
+          </div>
+        </article>
+        <article class="item">
+          <div>
+            <h3>عيادة النخبة للأسنان</h3>
+            <p class="kind">حجز مواعيد · عربي RTL</p>
+          </div>
+          <p>موقع عيادة مع حجز في ثلاث خطوات: الخدمة، ثم اليوم والوقت، ثم البيانات. كل خطوة تتحقق من مدخلاتها قبل أن تُفتح التالية.</p>
+          <div class="links">
+            <a href="https://clinic-booking-site.pages.dev/" target="_blank" rel="noopener">الموقع ↗</a>
+            <a href="https://github.com/strivinglearner/clinic-booking-site" target="_blank" rel="noopener">الكود ↗</a>
+          </div>
+        </article>
+        <article class="item">
+          <div>
+            <h3>دفتري</h3>
+            <p class="kind">صفحة منتج · عربي RTL</p>
+          </div>
+          <p>صفحة تعريفية لبرنامج محاسبة للمحلات الصغيرة: ماذا يفعل، وخطوات البدء، ولمن يناسب. مكتوبة ومصمّمة لشاشة الموبايل أولًا.</p>
+          <div class="links">
+            <a href="https://daftari-landing.pages.dev/" target="_blank" rel="noopener">الموقع ↗</a>
+            <a href="https://github.com/strivinglearner/daftari-landing" target="_blank" rel="noopener">الكود ↗</a>
+          </div>
+        </article>
+        <article class="item">
+          <div>
+            <h3>Shop Scanner API</h3>
+            <p class="kind">Ruby on Rails · PostgreSQL</p>
+          </div>
+          <p>الـAPI خلف تطبيق السوبرماركت: واجهة JSON للقراءة فقط للمنتجات والباركودات، ولوحة إدارة محمية بكلمة مرور لإضافة المخزون وتعديله. PostgreSQL في الإنتاج. الاستضافة على طبقة مجانية، فقد يستغرق أول طلب ثوانٍ.</p>
+          <div class="links">
+            <a href="https://shop-scanner-api.onrender.com/api/products?q=" target="_blank" rel="noopener">واجهة JSON ↗</a>
+            <a href="https://github.com/strivinglearner/shop-scanner-api" target="_blank" rel="noopener">الكود ↗</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="how-ar">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="num" dir="ltr">04</span>
+        <div>
+          <h2>كيف يسير العمل.</h2>
+          <p class="sub">أربع خطوات في كل مرة، سواء أخذ الإصلاح ساعة أو أسبوعًا.</p>
+        </div>
+      </div>
+      <div class="steps">
+        <article class="step"><span class="n" dir="ltr">01</span><div><h3>النطاق أولًا</h3><p>نتفق على ما هو معطوب، وعلى شكل الإصلاح، وعلى السعر قبل أن أبدأ. وإن كبر العمل عن ذلك تعرف قبل أن أكمل.</p></div></article>
+        <article class="step"><span class="n" dir="ltr">02</span><div><h3>كوميتات من أول تغيير</h3><p>العمل على فرع في مستودعك، بتغييرات صغيرة تستطيع قراءتها سطرًا بسطر.</p></div></article>
+        <article class="step"><span class="n" dir="ltr">03</span><div><h3>اختبار للإصلاح</h3><p>حيث توجد اختبارات في المشروع، يأتي الإصلاح باختبار يفشل قبل التغيير وينجح بعده.</p></div></article>
+        <article class="step"><span class="n" dir="ltr">04</span><div><h3>شرح للسبب</h3><p>تستلم التغيير ومعَه سطور قليلة تشرح ما كان الخطأ فعلًا، حتى لا يعود الشهر القادم.</p></div></article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="contact" id="contact-ar">
+  <div class="wrap inner">
+    <div>
+      <h2>أرسل لي الصفحة وما الخطأ فيها.</h2>
+      <p>اذكر الرابط، وما توقّعته، وما يحدث بدلًا منه. أردّ بسعر وموعد.</p>
+      <a class="mail" href="mailto:contact@strivinglearner.systems?subject=%D8%A5%D8%B5%D9%84%D8%A7%D8%AD%20%D8%B5%D8%BA%D9%8A%D8%B1%20%D9%81%D9%8A%20%D9%85%D9%88%D9%82%D8%B9%D9%8A">contact@strivinglearner.systems</a>
+    </div>
+    <div class="aside">
+      <span class="mono" style="color:#8F8D82">روابط</span>
+      <a href="https://github.com/strivinglearner" target="_blank" rel="noopener" dir="ltr">github.com/strivinglearner ↗</a>
+      <span>Rails وReact وما بينهما من إصلاحات. متاح لأعمال صغيرة محدّدة بوضوح.</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap inner">
+    <span>© 2026 · <span class="ar-line">جميع الحقوق محفوظة</span></span>
+    <span class="rights">strivinglearner</span>
+  </div>
+</footer>
+</div>
+
+<script>
+(function(){
+  var KEY='sl-lang';
+  var html=document.documentElement;
+  var buttons=document.querySelectorAll('.lang-btn');
+  function apply(lang){
+    html.lang=lang;
+    html.dir=(lang==='ar')?'rtl':'ltr';
+    html.setAttribute('data-lang',lang);
+    for(var i=0;i<buttons.length;i++){
+      buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-set')===lang ? 'true':'false');
+    }
+  }
+  for(var i=0;i<buttons.length;i++){
+    buttons[i].addEventListener('click',function(){
+      var lang=this.getAttribute('data-set');
+      apply(lang);
+      try{localStorage.setItem(KEY,lang);}catch(e){}
+      var main=document.getElementById('main-'+lang);
+      if(main){ main.focus({preventScroll:true}); }
+      window.scrollTo(0,0);
+    });
+  }
+  apply(html.lang==='ar'?'ar':'en');
+})();
+</script>
+</body>
+</html>
